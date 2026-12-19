@@ -113,6 +113,29 @@ mark { background:color-mix(in srgb,#e9c76b 48%,transparent); color:inherit; bor
 .mobile-nav { display:none; }
 .toast { position:fixed; top:76px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:10px 16px; border-radius:12px; font-size:13px; z-index:20; opacity:0; pointer-events:none; transition:opacity .2s; }
 .toast.show { opacity:1; }
+
+.comm-btn { padding:8px 10px; font-size:13px; color:var(--accent); font-weight:650; }
+.comm-btn[hidden] { display:none; }
+.comments-meta { color:var(--muted); font-size:13px; }
+.comment { max-width:740px; padding-top:22px; }
+.comment h2 { font:600 26px/1.25 var(--site-font-heading); letter-spacing:-.5px; margin:4px 0 6px; text-wrap:balance; }
+.comment h3 { color:var(--muted); font:700 12px var(--site-font-body); letter-spacing:1px; text-transform:uppercase; margin:26px 0 10px; }
+.comment-ref { color:var(--accent); font-weight:700; font-size:14px; }
+.comment-body { font-family:var(--reader-font); font-size:var(--reader-size,20px); line-height:var(--reader-line,1.75); overflow-wrap:break-word; }
+.comment-body p { margin:0 0 .8em; }
+.comment-summary { border-left:3px solid var(--accent); padding-left:16px; margin:20px 0; }
+.scripture { background:var(--selected); border-radius:14px; padding:16px 18px; margin:20px 0; }
+.scripture-title { font:700 13px var(--site-font-body); color:var(--accent); margin-bottom:8px; }
+.scripture-again { border-left:3px solid var(--line); padding-left:14px; margin:20px 0 16px; font-weight:600; }
+.cverse { position:relative; padding-left:1.7em; }
+.cverse-n { position:absolute; left:0; color:var(--verse); font:650 .64em/2.4 var(--site-font-body); }
+.cverse-line { display:block; }
+.comment-body cite { font-style:normal; font-weight:600; color:var(--accent); }
+.comment-body .voice2 { font-style:italic; }
+.comment-body .voice2 i { font-style:normal; }
+.comment-body sup { color:var(--verse); font-size:.64em; line-height:0; }
+.comment-body a { color:inherit; text-decoration:underline dotted; text-underline-offset:3px; cursor:pointer; }
+.comment-source { color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:14px; margin-top:28px; }
 @media(max-width:760px) {
  .topbar { height:58px; padding:0 14px; gap:9px; }
  .brand { min-width:auto; }.brand strong { font-size:18px; }
@@ -127,11 +150,14 @@ mark { background:color-mix(in srgb,#e9c76b 48%,transparent); color:inherit; bor
  h1 { font-size:30px; }
  .toolbar { gap:8px; }.toolbar select { flex:1; min-width:0; }
  .reader { padding-top:24px; }
- .mobile-nav { position:fixed; display:grid; grid-template-columns:repeat(2,1fr); bottom:0; left:0; right:0; z-index:6; padding:8px 12px calc(8px + env(safe-area-inset-bottom)); background:color-mix(in srgb,var(--surface) 92%,transparent); backdrop-filter:blur(18px); border-top:1px solid var(--line); }
+ .mobile-nav { position:fixed; display:grid; grid-template-columns:repeat(3,1fr); bottom:0; left:0; right:0; z-index:6; padding:8px 12px calc(8px + env(safe-area-inset-bottom)); background:color-mix(in srgb,var(--surface) 92%,transparent); backdrop-filter:blur(18px); border-top:1px solid var(--line); }
  .mobile-nav button { border:0;background:transparent;color:var(--muted);font-size:11px;padding:5px;display:grid;gap:3px;justify-items:center; }
  .mobile-nav button.active { color:var(--accent);font-weight:650; }
  .mobile-nav span:first-child { font-size:18px; }
- .selectionbar { bottom:calc(70px + env(safe-area-inset-bottom)); }
+ .selectionbar { bottom:calc(70px + env(safe-area-inset-bottom)); width:max-content; gap:8px; }
+ .selectionbar button { flex:none; padding:10px 11px; }
+ .selection-info { min-width:0; overflow:hidden; }
+ .selection-info span { display:block; overflow:hidden; text-overflow:ellipsis; }
 }
 @media(min-width:761px) and (max-width:980px) { .layout { grid-template-columns:210px minmax(0,1fr); } main { padding-left:34px;padding-right:34px; } }
 </style>
@@ -148,6 +174,7 @@ mark { background:color-mix(in srgb,#e9c76b 48%,transparent); color:inherit; bor
       <div class="side-label">Biblioteca</div>
       <button class="nav-item active" data-view="reader"><span class="ico">▤</span> Lettura</button>
       <button class="nav-item" data-view="search"><span class="ico">⌕</span> Ricerca</button>
+      <button class="nav-item" data-view="comments"><span class="ico">❝</span> Commenti</button>
       <div class="sidebar-bottom"><div class="storage-note" id="storageNote">Nessun testo importato.<br>Il tuo archivio resterà su questo dispositivo.</div></div>
     </aside>
     <main><div class="content" id="mainContent"></div></main>
@@ -155,9 +182,10 @@ mark { background:color-mix(in srgb,#e9c76b 48%,transparent); color:inherit; bor
   <nav class="mobile-nav">
     <button class="active" data-view="reader"><span>▤</span>Lettura</button>
     <button data-view="search"><span>⌕</span>Ricerca</button>
+    <button data-view="comments"><span>❝</span>Commenti</button>
   </nav>
 </div>
-<div class="selectionbar" id="selectionBar"><div class="selection-info"><strong id="selectionCount">0 versetti</strong><span id="selectionRefs">Seleziona i numeri in apice</span></div><button class="soft-btn" id="clearSelection">Annulla</button><button class="primary-btn" id="copySelection">Copia</button></div>
+<div class="selectionbar" id="selectionBar"><div class="selection-info"><strong id="selectionCount">0 versetti</strong><span id="selectionRefs">Seleziona i numeri in apice</span></div><button class="soft-btn" id="clearSelection">Annulla</button><button class="primary-btn" id="copySelection">Copia</button><button class="soft-btn comm-btn" id="commentSelection" hidden>Comm.</button></div>
 <aside class="panel" id="settingsPanel" aria-label="Impostazioni">
   <div class="panel-head"><h2>Impostazioni</h2><button class="icon-btn" id="closeSettings" aria-label="Chiudi">×</button></div>
   <div class="setting-group"><span class="setting-title">Tema</span><div class="segment" id="themeOptions"><button data-value="light">Chiaro</button><button data-value="dark">Scuro</button><button data-value="system">Sistema</button></div><div class="setting-help">Il tema Sistema segue le preferenze di macOS o iOS.</div></div>
@@ -166,17 +194,15 @@ mark { background:color-mix(in srgb,#e9c76b 48%,transparent); color:inherit; bor
   <div class="setting-group"><label class="setting-title" for="lineHeight">Interlinea</label><div class="range-row"><input id="lineHeight" type="range" min="1.2" max="2.2" step="0.1"><span class="value-pill" id="lineHeightValue">1,7</span></div></div>
   <div class="setting-group"><span class="setting-title">Preferenze</span><div class="setting-help">Le modifiche vengono salvate automaticamente in questo browser. Non vengono caricate su GitHub.</div><button class="soft-btn" id="resetSettings" style="margin-top:13px;width:100%">Ripristina impostazioni iniziali</button></div>
   <div class="setting-group"><span class="setting-title">Archivio biblico</span><button class="primary-btn" id="importMenu" style="width:100%">＋ Importa Bibbia</button><div class="setting-help">Carica o sostituisci il testo biblico dal tuo dispositivo.</div></div>
+  <div class="setting-group"><span class="setting-title">Archivio commenti</span><button class="primary-btn" id="commentsMenu" style="width:100%">＋ Importa commenti</button><div class="setting-help" id="commentsNote"></div></div>
 </aside>
 <div class="modal-backdrop" id="importModal"><div class="modal"><h2>Importa il testo biblico</h2><p>Seleziona il file JSON dal dispositivo. Biblia controllerà la struttura e importerà i versetti nell'archivio locale del browser.</p><input id="fileInput" type="file" accept=".json,application/json" style="width:100%;margin:10px 0"><div id="importFeedback" class="setting-help" aria-live="polite"></div><div class="modal-actions"><button class="soft-btn" id="cancelImport">Annulla</button><button class="primary-btn" id="confirmImport" disabled>Importa</button></div></div></div>
+<div class="modal-backdrop" id="commentsModal"><div class="modal"><h2>Importa i commenti</h2><p>Seleziona il file JSON dei commenti. Verrà conservato soltanto nell’archivio locale di questo browser.</p><input id="commentsFile" type="file" accept=".json,application/json" style="width:100%;margin:10px 0"><div id="commentsFeedback" class="setting-help" aria-live="polite"></div><div class="modal-actions"><button class="soft-btn" id="cancelComments">Annulla</button><button class="primary-btn" id="confirmComments" disabled>Importa</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 (() => {
   'use strict';
   const DB_NAME='BibliaLocalDB', DB_VERSION=1, STORE='verses', PREFS='preferences';
-  const sample=[
-    {book:'Genesi',abbr:'Gen',chapter:1,verse:1,label:'1',text:'In principio Dio creò il cielo e la terra.'},
-    {book:'Genesi',abbr:'Gen',chapter:1,verse:2,label:'2',text:'La terra era informe e\ndeserta e le tenebre ricoprivano l’abisso e lo spirito di Dio aleggiava sulle acque.'}
-  ];
   const defaults={theme:'system',font:'Iowan Old Style',fontSize:20,lineHeight:1.7,lastBook:'',lastChapter:1,lastView:'reader',lastSearch:''};
   let db, verses=[], books=[], selected=new Set(), currentBook='', currentChapter=1, view='reader', pendingData=null, searchTerm='', returnToSearch=false, touchStart=null;
   const $=id=>document.getElementById(id);
@@ -193,17 +219,17 @@ mark { background:color-mix(in srgb,#e9c76b 48%,transparent); color:inherit; bor
   function validateData(data){if(!Array.isArray(data)||!data.length)throw Error('Il JSON deve contenere un array non vuoto di versetti.');const required=['book','abbr','chapter','verse','text'];for(let i=0;i<data.length;i++){const v=data[i];if(!v||typeof v!=='object')throw Error('Elemento non valido alla posizione '+(i+1)+'.');for(const k of required)if(v[k]===undefined||v[k]===null||v[k]==='')throw Error('Manca il campo "'+k+'" nell’elemento '+(i+1)+'.');if(!Number.isInteger(Number(v.chapter))||!Number.isInteger(Number(v.verse)))throw Error('Capitolo o versetto non numerico nell’elemento '+(i+1)+'.');if(typeof v.text!=='string')throw Error('Il testo del versetto '+(i+1)+' non è una stringa.');}return data.map((v,i)=>({...v,chapter:Number(v.chapter),verse:Number(v.verse),label:String(v.label??v.verse),id:i+'|'+v.book+'|'+v.chapter+'|'+v.verse}));}
   async function importVerses(data){return new Promise((resolve,reject)=>{const t=db.transaction(STORE,'readwrite'),s=t.objectStore(STORE);s.clear();data.forEach(v=>s.put(v));t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||Error('Importazione interrotta'));});}
   function buildBooks(){const map=new Map();verses.forEach(v=>{if(!map.has(v.book))map.set(v.book,{name:v.book,abbr:v.abbr,chapters:new Set()});map.get(v.book).chapters.add(v.chapter);});books=[...map.values()].map(b=>({...b,chapters:[...b.chapters].sort((a,b)=>a-b)}));}
-  function setView(next){view=next;if(next==='reader')returnToSearch=false;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===next));savePref();render();}
-  function render(){if(view==='search'){renderSearch();return;}renderReader();}
+  function setView(next){if(view===next&&next==='comments'&&openComment&&commentList.length>1){openComment=null;scrollMemo.comments=0;}else rememberScroll();view=next;if(next==='reader')returnToSearch=false;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===next));savePref();render();updateSelection();restoreScroll();}
+  function render(){if(view==='search'){renderSearch();return;}if(view==='comments'){renderComments();return;}renderReader();}
   function renderReader(){const root=$('mainContent');if(!verses.length){root.innerHTML=`<div class="empty"><div class="book-icon">✧</div><h2>La tua Bibbia, nel tuo spazio</h2><p>Importa il tuo file JSON per iniziare a leggere, cercare e copiare i versetti. Il testo rimarrà memorizzato soltanto in questo browser.</p><button class="primary-btn" id="emptyImport">＋ Importa file JSON</button></div>`;$('emptyImport').onclick=openImport;return;}
     if(!books.some(b=>b.name===currentBook))currentBook=books[0].name;
     const book=books.find(b=>b.name===currentBook),chapters=book.chapters; if(!chapters.includes(currentChapter))currentChapter=chapters[0];
     const chapterVerses=verses.filter(v=>v.book===currentBook&&v.chapter===currentChapter).sort((a,b)=>a.verse-b.verse);
-    root.innerHTML=`<div class="toolbar">${returnToSearch?'<button class="soft-btn" id="backToResults">← Risultati della ricerca</button>':''}<select id="bookSelect" aria-label="Libro">${books.map(b=>`<option ${b.name===currentBook?'selected':''} value="${esc(b.name)}">${esc(b.name)}</option>`).join('')}</select><select id="chapterSelect" aria-label="Capitolo">${chapters.map(c=>`<option ${c===currentChapter?'selected':''} value="${c}">Capitolo ${c}</option>`).join('')}</select><button class="soft-btn" id="prevChapter" ${chapters.indexOf(currentChapter)===0?'disabled':''}>←</button><button class="soft-btn" id="nextChapter" ${chapters.indexOf(currentChapter)===chapters.length-1?'disabled':''}>→</button></div><article class="reader"><h2>${esc(currentBook)} ${currentChapter}</h2><div class="reader-text" id="readerText">${chapterVerses.map(v=>`<span class="verse ${selected.has(v.id)?'selected':''}" data-id="${esc(v.id)}" data-book="${esc(v.book)}" data-chapter="${v.chapter}" data-verse="${v.verse}"><sup class="vnum">${esc(v.label)}</sup>${esc(v.text).replace(/\n/g,' ')}</span> `).join('')}</div></article>`;
-    $('backToResults')?.addEventListener('click',()=>setView('search'));$('bookSelect').onchange=e=>{currentBook=e.target.value;currentChapter=books.find(b=>b.name===currentBook).chapters[0];selected.clear();savePref();render();};$('chapterSelect').onchange=e=>{currentChapter=Number(e.target.value);selected.clear();savePref();render();};$('prevChapter').onclick=()=>moveChapter(-1);$('nextChapter').onclick=()=>moveChapter(1);document.querySelectorAll('.verse').forEach(el=>el.addEventListener('click',()=>toggleVerse(el.dataset.id)));$('readerText').addEventListener('mouseup',captureTextSelection);}
+    root.innerHTML=`<div class="toolbar">${returnToSearch?`<button class="soft-btn" id="backToResults">${returnToSearch==='comments'?'← Commento':'← Risultati della ricerca'}</button>`:''}<select id="bookSelect" aria-label="Libro">${books.map(b=>`<option ${b.name===currentBook?'selected':''} value="${esc(b.name)}">${esc(b.name)}</option>`).join('')}</select><select id="chapterSelect" aria-label="Capitolo">${chapters.map(c=>`<option ${c===currentChapter?'selected':''} value="${c}">Capitolo ${c}</option>`).join('')}</select><button class="soft-btn" id="prevChapter" ${chapters.indexOf(currentChapter)===0?'disabled':''}>←</button><button class="soft-btn" id="nextChapter" ${chapters.indexOf(currentChapter)===chapters.length-1?'disabled':''}>→</button></div><article class="reader"><h2>${esc(currentBook)} ${currentChapter}</h2><div class="reader-text" id="readerText">${chapterVerses.map(v=>`<span class="verse ${selected.has(v.id)?'selected':''}" data-id="${esc(v.id)}" data-book="${esc(v.book)}" data-chapter="${v.chapter}" data-verse="${v.verse}"><sup class="vnum">${esc(v.label)}</sup>${esc(v.text).replace(/\n/g,' ')}</span> `).join('')}</div></article>`;
+    $('backToResults')?.addEventListener('click',()=>setView(returnToSearch==='comments'?'comments':'search'));$('bookSelect').onchange=e=>{currentBook=e.target.value;currentChapter=books.find(b=>b.name===currentBook).chapters[0];selected.clear();savePref();render();};$('chapterSelect').onchange=e=>{currentChapter=Number(e.target.value);selected.clear();savePref();render();};$('prevChapter').onclick=()=>moveChapter(-1);$('nextChapter').onclick=()=>moveChapter(1);document.querySelectorAll('.verse').forEach(el=>el.addEventListener('click',()=>toggleVerse(el.dataset.id)));$('readerText').addEventListener('mouseup',captureTextSelection);}
   function moveChapter(delta){const bi=books.findIndex(b=>b.name===currentBook),b=books[bi],ci=b.chapters.indexOf(currentChapter),next=ci+delta;if(next>=0&&next<b.chapters.length)currentChapter=b.chapters[next];else if(delta>0&&books[bi+1]){currentBook=books[bi+1].name;currentChapter=books[bi+1].chapters[0];}else if(delta<0&&books[bi-1]){currentBook=books[bi-1].name;currentChapter=books[bi-1].chapters.at(-1);}else return;selected.clear();savePref();render();}
   function toggleVerse(id){if(selected.has(id))selected.delete(id);else selected.add(id);updateSelection();document.querySelectorAll('.verse').forEach(el=>el.classList.toggle('selected',selected.has(el.dataset.id)));}
-  function updateSelection(){const bar=$('selectionBar');bar.classList.toggle('show',selected.size>0);$('selectionCount').textContent=selected.size+' versett'+(selected.size===1?'o':'i');$('selectionRefs').textContent=selectionGroups().map(g=>g.book+' '+g.chapter+', '+formatRanges(g.items.map(v=>v.verse))).join(' · ')||'Selezione';}
+  function updateSelection(){const bar=$('selectionBar');bar.classList.toggle('show',selected.size>0&&view!=='comments');$('commentSelection').hidden=!commentsFor(selectionSpans()).length;$('selectionCount').textContent=selected.size+' versett'+(selected.size===1?'o':'i');$('selectionRefs').textContent=selectionGroups().map(g=>g.book+' '+g.chapter+', '+formatRanges(g.items.map(v=>v.verse))).join(' · ')||'Selezione';}
   function selectionGroups(){const items=verses.filter(v=>selected.has(v.id)).sort((a,b)=>books.findIndex(x=>x.name===a.book)-books.findIndex(x=>x.name===b.book)||a.chapter-b.chapter||a.verse-b.verse);const groups=[];items.forEach(v=>{let g=groups.at(-1);if(!g||g.book!==v.book||g.chapter!==v.chapter){g={book:v.book,chapter:v.chapter,items:[]};groups.push(g);}g.items.push(v);});return groups;}
   function formatRanges(nums){const a=[...new Set(nums)].sort((x,y)=>x-y),out=[];for(let i=0;i<a.length;){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;out.push(j>i?a[i]+'-'+a[j]:String(a[i]));i=j+1;}return out.join('.');}
   function copySelected(){const groups=selectionGroups();if(!groups.length)return;const output=groups.map(g=>{const refs=formatRanges(g.items.map(v=>v.verse));const head=g.book+' '+g.chapter+', '+refs;return head+'\n\n'+g.items.map(v=>superscript(v.verse)+' '+v.text.replace(/\s*\n\s*/g,' ').trim()).join(' ');}).join('\n\n');navigator.clipboard?.writeText(output).then(()=>toast('Versetti copiati negli appunti')).catch(()=>fallbackCopy(output));if(!navigator.clipboard)fallbackCopy(output);}
@@ -218,12 +244,12 @@ mark { background:color-mix(in srgb,#e9c76b 48%,transparent); color:inherit; bor
   function closeImport(){ $('importModal').classList.remove('open'); }
   $('settingsBtn').onclick=()=>$('settingsPanel').classList.add('open');$('closeSettings').onclick=()=>$('settingsPanel').classList.remove('open');$('importMenu').onclick=()=>{$('settingsPanel').classList.remove('open');openImport();};$('brandHome').onclick=()=>{savePref();location.reload();};$('brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();savePref();location.reload();}};$('cancelImport').onclick=closeImport;$('confirmImport').onclick=async()=>{if(!pendingData)return;try{await importVerses(pendingData);verses=await getAll();sortVerses();buildBooks();currentBook=books[0]?.name||'';currentChapter=books[0]?.chapters[0]||1;selected.clear();savePref();closeImport();setView('reader');updateStorageNote();toast('Importazione completata: '+verses.length.toLocaleString('it-IT')+' versetti');}catch(e){$('importFeedback').textContent='Errore durante il salvataggio: '+e.message;}};
   $('fileInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const raw=await file.text(),data=JSON.parse(raw);pendingData=validateData(data);const bookCount=new Set(pendingData.map(v=>v.book)).size;$('importFeedback').textContent=`File valido: ${pendingData.length.toLocaleString('it-IT')} versetti, ${bookCount} libri. Confermando, il testo attualmente presente verrà sostituito.`;$('confirmImport').disabled=false;}catch(err){pendingData=null;$('confirmImport').disabled=true;$('importFeedback').textContent='File non valido: '+err.message;}};
-  $('clearSelection').onclick=()=>{selected.clear();updateSelection();document.querySelectorAll('.verse').forEach(el=>el.classList.remove('selected'));};$('copySelection').onclick=copySelected;
+  $('clearSelection').onclick=()=>{selected.clear();updateSelection();document.querySelectorAll('.verse').forEach(el=>el.classList.remove('selected'));};$('copySelection').onclick=copySelected;$('commentSelection').onclick=()=>{const spans=selectionSpans();showComments(commentsFor(spans),$('selectionRefs').textContent);};
   $('themeOptions').onclick=e=>{const b=e.target.closest('button');if(!b)return;settings.theme=b.dataset.value;applySettings();savePref();};$('fontSelect').onchange=e=>{settings.font=e.target.value;applySettings();savePref();};$('fontSize').oninput=e=>{settings.fontSize=Number(e.target.value);applySettings();savePref();};$('lineHeight').oninput=e=>{settings.lineHeight=Number(e.target.value);applySettings();savePref();};$('resetSettings').onclick=()=>{settings={...defaults};applySettings();savePref();toast('Impostazioni ripristinate');};
   document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));const topSearch=$('searchInput');topSearch.setAttribute('enterkeyhint','search');const submitTopSearch=e=>{e.preventDefault();searchTerm=topSearch.value;savePref();dismissKeyboard(topSearch);if(goToReference(searchTerm))return;setView('search');};topSearch.addEventListener('keydown',e=>{if(e.key==='Enter')submitTopSearch(e);});topSearch.addEventListener('search',submitTopSearch);const syncClear=()=>topSearch.parentElement.classList.toggle('has-text',topSearch.value.length>0);topSearch.addEventListener('input',syncClear);$('searchClear').addEventListener('pointerdown',e=>e.preventDefault());$('searchClear').addEventListener('click',()=>{topSearch.value='';searchTerm='';savePref();syncClear();if(view==='search'){const local=$('searchLocal');if(local)local.value='';showResults();}topSearch.focus();});topSearch.addEventListener('input',e=>{searchTerm=e.target.value;savePref();if(view==='search'){const local=$('searchLocal');if(local)local.value=searchTerm;showResults();}});
-  $('mainContent').addEventListener('touchstart',e=>{if(e.touches.length===1)touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});$('mainContent').addEventListener('touchend',e=>{if(!touchStart||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)<70||Math.abs(dy)>85||view!=='reader')return;if(dx>0&&returnToSearch){setView('search');return;}if(dx<0)moveChapter(1);else moveChapter(-1);},{passive:true});
+  $('mainContent').addEventListener('touchstart',e=>{if(e.touches.length===1)touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});$('mainContent').addEventListener('touchend',e=>{if(!touchStart||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)<70||Math.abs(dy)>85||view!=='reader')return;if(dx>0&&returnToSearch){setView(returnToSearch==='comments'?'comments':'search');return;}if(dx<0)moveChapter(1);else moveChapter(-1);},{passive:true});
   function updateStorageNote(){$('storageNote').innerHTML=verses.length?`<strong>${verses.length.toLocaleString('it-IT')} versetti</strong><br>${books.length} libri disponibili.<br><br>Archivio conservato in questo browser.`:'Nessun testo importato.<br>Il tuo archivio resterà su questo dispositivo.';}
-  async function init(){try{db=await openDB();settings=await getPref();verses=await getAll();sortVerses();buildBooks();currentBook=settings.lastBook&&books.some(b=>b.name===settings.lastBook)?settings.lastBook:(books[0]?.name||'');currentChapter=settings.lastChapter||1;view=settings.lastView==='search'?'search':'reader';searchTerm=settings.lastSearch||'';$('searchInput').value=searchTerm;$('searchInput').parentElement.classList.toggle('has-text',searchTerm.length>0);document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));applySettings();updateStorageNote();if(!verses.length){/* Empty by design: user imports their own text. */}render();}catch(e){$('mainContent').innerHTML=`<div class="empty"><h2>Archivio locale non disponibile</h2><p>Il browser non consente di aprire IndexedDB. Prova ad aprire Biblia in Safari o in un browser aggiornato.</p></div>`;}}
+  async function init(){try{db=await openDB();settings=await getPref();verses=await getAll();sortVerses();buildBooks();currentBook=settings.lastBook&&books.some(b=>b.name===settings.lastBook)?settings.lastBook:(books[0]?.name||'');currentChapter=settings.lastChapter||1;view=settings.lastView==='search'?'search':'reader';searchTerm=settings.lastSearch||'';$('searchInput').value=searchTerm;$('searchInput').parentElement.classList.toggle('has-text',searchTerm.length>0);document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));applySettings();updateStorageNote();if(!verses.length){/* Empty by design: user imports their own text. */}render();loadComments();}catch(e){$('mainContent').innerHTML=`<div class="empty"><h2>Archivio locale non disponibile</h2><p>Il browser non consente di aprire IndexedDB. Prova ad aprire Biblia in Safari o in un browser aggiornato.</p></div>`;}}
   const seqOf=v=>parseInt(v.id,10);
   function sortVerses(){verses.sort((a,b)=>seqOf(a)-seqOf(b));}
   const CEI_ABBR=['gen','es','lv','nm','dt','gs','gdc','rt','1sam','2sam','1re','2re','1cr','2cr','esd','ne','tb','gdt','est','1mac','2mac','gb','sal','pr','qo','ct','sap','sir','is','ger','lam','bar','ez','dn','os','gl','am','abd','gn','mi','na','ab','sof','ag','zc','ml','mt','mc','lc','gv','at','rm','1cor','2cor','gal','ef','fil','col','1ts','2ts','1tm','2tm','tt','fm','eb','gc','1pt','2pt','1gv','2gv','3gv','gd','ap'];
@@ -281,6 +307,90 @@ mark { background:color-mix(in srgb,#e9c76b 48%,transparent); color:inherit; bor
     target.querySelectorAll('[data-ref]').forEach(el=>el.onclick=()=>openReference(refs,Number(el.dataset.ref)));
   }
   function booksOrder(name){const i=books.findIndex(b=>b.name===name);return i<0?999:i;}
+
+  let comments=null, commentsError=false, commentList=[], commentLabel='', openComment=null, commentBooks=new Map(), commentTicket=0, scrollMemo={};
+  const commentCache=new Map();
+  function rememberScroll(){scrollMemo[view]=window.scrollY;}
+  function restoreScroll(){window.scrollTo(0,view==='search'?0:(scrollMemo[view]||0));}
+  let commentsDB=null, pendingComments=null;
+  function openCommentsDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('BibliaCommenti',1);req.onupgradeneeded=()=>{req.result.createObjectStore('testi',{keyPath:'id'});req.result.createObjectStore('indice');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+  function readComments(store,key){return new Promise((resolve,reject)=>{const r=commentsDB.transaction(store).objectStore(store).get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+  async function loadComments(){
+    commentsError=false;
+    try{commentsDB=commentsDB||await openCommentsDB();comments=await readComments('indice','elenco')||[];}
+    catch(e){commentsError=true;}
+    updateCommentsNote();updateSelection();if(view==='comments')renderComments();
+  }
+  function updateCommentsNote(){$('commentsNote').textContent=comments?.length?comments.length.toLocaleString('it-IT')+' commenti importati. Un nuovo file li sostituisce.':'Carica il file dei commenti dal tuo dispositivo.';}
+  function validateComments(data){
+    if(data?.format!=='biblia-commenti'||!Array.isArray(data.comments)||!data.comments.length)throw Error('non è un file di commenti per Biblia.');
+    if(data.version!==1)throw Error('versione del file non supportata.');
+    const ids=new Set();
+    data.comments.forEach((c,i)=>{if(!c||typeof c.id!=='string'||ids.has(c.id)||!c.b||!c.d||!c.t||!Array.isArray(c.a)||!Array.isArray(c.blocks)||!Array.isArray(c.summary)||!Array.isArray(c.r)||!c.r.length||!c.r.every(x=>Array.isArray(x)&&x.length===4&&x.every(Number.isInteger)))throw Error('commento non valido alla posizione '+(i+1)+'.');ids.add(c.id);});
+    return data.comments;
+  }
+  function saveComments(list){return new Promise((resolve,reject)=>{const t=commentsDB.transaction(['testi','indice'],'readwrite'),s=t.objectStore('testi');s.clear();const index=list.map(({summary,blocks,...head})=>{s.put({id:head.id,summary,blocks});return head;});t.objectStore('indice').put(index,'elenco');t.oncomplete=()=>resolve(index);t.onabort=()=>reject(t.error||Error('importazione interrotta'));});}
+  function openCommentsImport(){$('settingsPanel').classList.remove('open');pendingComments=null;$('commentsFile').value='';$('commentsFeedback').textContent='';$('confirmComments').disabled=true;$('commentsModal').classList.add('open');}
+  function closeCommentsImport(){pendingComments=null;$('commentsModal').classList.remove('open');}
+  $('commentsMenu').onclick=openCommentsImport;$('cancelComments').onclick=closeCommentsImport;
+  $('commentsFile').onchange=async e=>{const file=e.target.files[0];pendingComments=null;$('confirmComments').disabled=true;if(!file)return;$('commentsFeedback').textContent='Lettura del file…';try{let data;try{data=JSON.parse(await file.text());}catch(err){throw Error('non è un file JSON leggibile.');}pendingComments=validateComments(data);$('commentsFeedback').textContent=`File valido: ${pendingComments.length.toLocaleString('it-IT')} commenti.${comments?.length?' Confermando, i commenti attuali verranno sostituiti.':''}`;$('confirmComments').disabled=false;}catch(err){$('commentsFeedback').textContent='File non valido: '+err.message;}};
+  $('confirmComments').onclick=async()=>{if(!pendingComments)return;$('confirmComments').disabled=true;$('commentsFeedback').textContent='Importazione in corso…';try{commentsDB=commentsDB||await openCommentsDB();comments=await saveComments(pendingComments);commentsError=false;commentCache.clear();commentList=[];commentLabel='';openComment=null;closeCommentsImport();updateCommentsNote();updateSelection();if(view==='comments')renderComments();toast('Importati '+comments.length.toLocaleString('it-IT')+' commenti');}catch(e){$('commentsFeedback').textContent='Errore durante il salvataggio: '+(e?.message||e);$('confirmComments').disabled=false;}};
+  function commentBook(c){
+    if(commentBooks.source!==books){commentBooks=new Map();commentBooks.source=books;}
+    if(!commentBooks.has(c.b))commentBooks.set(c.b,(resolveBook(c.b)||resolveBook(c.n))?.name||null);
+    return commentBooks.get(c.b);
+  }
+  const before=(c1,v1,c2,v2)=>c1<c2||(c1===c2&&v1<=v2);
+  function selectionSpans(){return selectionGroups().flatMap(g=>g.items.map(v=>({book:g.book,chapter:g.chapter,from:v.verse,to:v.verse})));}
+  function commentsFor(spans){
+    if(!comments||!spans.length)return [];
+    return comments.filter(c=>{const book=commentBook(c);return book&&spans.some(s=>s.book===book&&c.r.some(([c1,v1,c2,v2])=>before(c1,v1,s.chapter,s.to)&&before(s.chapter,s.from,c2,v2)));}).sort((a,b)=>(a.k||0)-(b.k||0));
+  }
+  function chapterComments(){return commentsFor([{book:currentBook,chapter:currentChapter,from:0,to:999}]);}
+  function showComments(list,label){commentList=list;commentLabel=label;openComment=list.length===1?list[0]:null;if(view!=='comments')rememberScroll();scrollMemo.comments=0;view='comments';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));savePref();renderComments();updateSelection();window.scrollTo(0,0);}
+  function commentDate(d){if(!d)return '';const p=d.split('-').map(Number),m=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];return [p[2],p[1]&&m[p[1]-1],p[0]].filter(Boolean).join(' ');}
+  const commentMeta=c=>[c.a.join(', '),commentDate(c.g)].filter(Boolean).join(' · ');
+  function renderComments(){
+    const root=$('mainContent');
+    if(!comments){root.innerHTML=`<h1>Commenti</h1><div class="empty">${commentsError?'<h2>Commenti non disponibili</h2><p>Il browser non riesce ad aprire l’archivio locale.</p><button class="primary-btn" id="retryComments">Riprova</button>':'<p>Caricamento dei commenti…</p>'}</div>`;if(commentsError)$('retryComments').onclick=()=>{loadComments();renderComments();};return;}
+    if(!comments.length){root.innerHTML='<h1>Commenti</h1><div class="empty"><h2>Importa i commenti</h2><p>Carica il file JSON dei commenti. Resteranno memorizzati soltanto in questo browser.</p><button class="primary-btn" id="emptyComments">＋ Importa commenti</button></div>';$('emptyComments').onclick=openCommentsImport;return;}
+    if(!verses.length){root.innerHTML='<h1>Commenti</h1><div class="empty"><h2>Importa prima una Bibbia</h2><p>I commenti si aprono dai versetti che stai leggendo.</p></div>';return;}
+    if(openComment){renderComment(openComment);return;}
+    commentTicket++;
+    const here=currentBook+' '+currentChapter;
+    if(!commentLabel||(!commentList.length&&commentLabel!==here)){commentList=chapterComments();commentLabel=here;}
+    root.innerHTML=`<div class="eyebrow">Commenti</div><h1>${esc(commentLabel)}</h1><p class="subtitle">${commentList.length?commentList.length+(commentList.length===1?' commento':' commenti'):'Nessun commento per questo capitolo.'}</p>${commentLabel===here?'':`<div class="toolbar"><button class="soft-btn" id="chapterCommentsBtn">Tutti i commenti a ${esc(here)}</button></div>`}<div class="results">${commentList.map(c=>`<button class="result" data-comment="${esc(c.id)}"><div class="result-ref">${esc(c.d)}</div><div class="result-text">${esc(c.t)}</div><div class="comments-meta">${esc(commentMeta(c))}</div></button>`).join('')}</div>`;
+    $('chapterCommentsBtn')?.addEventListener('click',()=>{commentList=chapterComments();commentLabel=here;renderComments();window.scrollTo(0,0);});
+    root.querySelectorAll('[data-comment]').forEach(el=>el.onclick=()=>{openComment=commentList.find(c=>c.id===el.dataset.comment);scrollMemo.comments=0;renderComments();window.scrollTo(0,0);});
+  }
+  async function fetchComment(c){
+    if(commentCache.has(c.id))return commentCache.get(c.id);
+    const d=await readComments('testi',c.id);if(!d)throw Error('commento assente');
+    commentCache.set(c.id,d);return d;
+  }
+  const safeHtml=s=>String(s).replace(/<(?!\/?(?:i|b|sup|cite|a)>|a data-rif="[^"<>]*">)/g,'&lt;');
+  function commentVerses(b){return b.verses.map(v=>`<div class="cverse">${v.n==null?'':`<span class="cverse-n">${esc(v.n)}${esc(v.s||'')}</span>`}${v.lines.map(l=>Array.isArray(l)?`<span class="cverse-line" style="padding-left:${Number(l[1])||0}em">${esc(l[0])}</span>`:`<span class="cverse-line">${esc(l)}</span>`).join('')}</div>`).join('');}
+  function commentHtml(c,d){
+    let intro=false,out=d.summary.length?`<div class="comment-summary">${d.summary.map(p=>`<p>${safeHtml(p)}</p>`).join('')}</div>`:'';
+    for(const b of d.blocks){
+      if(b.section&&!intro){intro=true;out+='<h3>Introduzione</h3>';}
+      if(b.type==='verses')out+=b.role==='repeat'?`<div class="scripture-again">${commentVerses(b)}</div>`:`<section class="scripture"><div class="scripture-title">${esc(b.label||c.d)}</div>${commentVerses(b)}</section>`;
+      else if(b.type==='list')out+=`<ul>${b.items.map(i=>`<li>${safeHtml(i)}</li>`).join('')}</ul>`;
+      else out+=`<p${b.voice?' class="voice2"':b.type==='quote'?' style="padding-left:1.5em"':''}>${safeHtml(b.html)}</p>`;
+    }
+    return out;
+  }
+  async function renderComment(c){
+    const root=$('mainContent'),ticket=++commentTicket;
+    root.innerHTML=`<div class="toolbar"><button class="soft-btn" id="commentsToReader">← Lettura</button>${commentList.length>1?`<button class="soft-btn" id="commentsToList">Tutti i ${commentList.length} commenti</button>`:''}</div><article class="comment"><div class="comment-ref">${esc(c.d)}</div><h2>${esc(c.t)}</h2><div class="comments-meta">${esc(commentMeta(c))}</div><div class="comment-body" id="commentBody"><p class="comments-meta" style="padding-top:20px">Caricamento…</p></div><div class="comment-source">Fonte: <a href="https://www.gesuiti-villapizzone.it/sito/van.html" target="_blank" rel="noopener">Gesuiti di Villa Pizzone</a></div></article>`;
+    $('commentsToReader').onclick=()=>setView('reader');$('commentsToList')?.addEventListener('click',()=>{openComment=null;scrollMemo.comments=0;renderComments();window.scrollTo(0,0);});
+    let html;try{html=commentHtml(c,await fetchComment(c));}catch(e){html=null;}
+    if(ticket!==commentTicket||view!=='comments')return;
+    const body=$('commentBody');
+    if(html===null){body.innerHTML=`<div class="empty"><h2>Commento non disponibile</h2><p>Riprova oppure importa di nuovo il file dei commenti dalle Impostazioni.</p><button class="primary-btn" id="retryComment">Riprova</button></div>`;$('retryComment').onclick=()=>renderComment(c);return;}
+    body.innerHTML=html;if(scrollMemo.comments)window.scrollTo(0,scrollMemo.comments);
+    body.querySelectorAll('a[data-rif]').forEach(a=>{a.setAttribute('role','link');a.tabIndex=0;const go=()=>{const m=a.dataset.rif.match(/^(\S+) (\d+)(?:,(\d+)[a-d]?(?:-(\d+)(?![\d,]))?)?/);if(!m)return;const ref=m[1]+' '+m[2]+(m[3]?', '+m[3]+(m[4]&&+m[4]>=+m[3]?'-'+m[4]:''):'');rememberScroll();if(!goToReference(ref)){toast('Riferimento non trovato nel testo importato');return;}if(view==='reader'){returnToSearch='comments';renderReader();}};a.onclick=go;a.onkeydown=e=>{if(e.key==='Enter')go();};});
+  }
   const colorSchemeQuery=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
   colorSchemeQuery?.addEventListener?.('change',()=>{if(settings.theme==='system')applySettings();});
   init();
